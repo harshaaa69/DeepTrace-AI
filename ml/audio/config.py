@@ -1,0 +1,69 @@
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+
+DATASET_DIR = ROOT / "datasets" / "raw" / "asvspoof" / "LA"
+
+PROTOCOL_DIR = DATASET_DIR / "ASVspoof2019_LA_cm_protocols"
+
+MANIFEST_DIR = ROOT / "datasets" / "manifests"
+
+PROCESSED_DIR = ROOT / "datasets" / "processed" / "audio"
+
+FEATURE_DIR = PROCESSED_DIR / "features"
+
+MODEL_DIR = ROOT / "models" / "audio"
+
+REPORT_DIR = ROOT / "reports" / "audio"
+
+BEST_MODEL_PATH = MODEL_DIR / "mel_cnn_best.pth"
+
+PROTOCOL_FILES = {
+    "train": PROTOCOL_DIR / "ASVspoof2019.LA.cm.train.trn.txt",
+    "dev": PROTOCOL_DIR / "ASVspoof2019.LA.cm.dev.trl.txt",
+    "eval": PROTOCOL_DIR / "ASVspoof2019.LA.cm.eval.trl.txt",
+}
+
+AUDIO_DIRECTORIES = {
+    split: DATASET_DIR / f"ASVspoof2019_LA_{split}" / "flac"
+    for split in ("train", "dev", "eval")
+}
+
+AUDIO_MANIFESTS = {
+    split: MANIFEST_DIR / f"audio_{split}.csv"
+    for split in ("train", "dev", "eval")
+}
+
+EXPECTED_COUNTS = {
+    "train": {
+        "bonafide": 2580,
+        "spoof": 22800,
+    },
+    "dev": {
+        "bonafide": 2548,
+        "spoof": 22296,
+    },
+    "eval": {
+        "bonafide": 7355,
+        "spoof": 63882,
+    },
+}
+
+SAMPLE_RATE = 16000
+DURATION_SECONDS = 4
+NUM_SAMPLES = SAMPLE_RATE * DURATION_SECONDS
+
+N_MELS = 128
+N_FFT = 512
+WIN_LENGTH = 400
+HOP_LENGTH = 160
+
+F_MIN = 0
+F_MAX = SAMPLE_RATE // 2
+
+SEED = 42
+
+CLASS_NAMES = {
+    0: "Bonafide",
+    1: "Spoof",
+}
