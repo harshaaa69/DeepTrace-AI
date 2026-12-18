@@ -4,6 +4,10 @@ from torch.utils.data import DataLoader
 
 from ml.audio_v2.config import SEED
 
+from ml.audio_v2.augmented_dataset import AugmentedAudioV2Dataset
+
+from ml.audio_v2.augmentation import AUGMENTATION_PROBABILITY
+
 from ml.audio_v2.dataset import (
     DeepfakeAudioV2Dataset,
 )
@@ -21,6 +25,8 @@ def create_audio_v2_loaders(
     batch_size=BATCH_SIZE,
     num_workers=NUM_WORKERS,
     seed=SEED,
+    augmentation=False,
+    augmentation_probability=AUGMENTATION_PROBABILITY,
 ):
     if batch_size <= 0:
         raise ValueError(
@@ -32,13 +38,28 @@ def create_audio_v2_loaders(
             "Invalid DataLoader worker count."
         )
 
+    if augmentation and num_workers != 0:
+        raise ValueError(
+            "Augmented training requires num_workers=0."
+        )
+
     device = torch.device(device)
 
-    training_dataset = DeepfakeAudioV2Dataset(
-        fold_name=fold_name,
-        representation=representation,
-        partition="train",
-    )
+    if augmentation:
+        training_dataset = AugmentedAudioV2Dataset(
+            fold_name=fold_name,
+            representation=representation,
+            partition="train",
+            augmentation_probability=augmentation_probability,
+            seed=seed,
+        )
+
+    else:
+        training_dataset = DeepfakeAudioV2Dataset(
+            fold_name=fold_name,
+            representation=representation,
+            partition="train",
+        )
 
     validation_dataset = DeepfakeAudioV2Dataset(
         fold_name=fold_name,
