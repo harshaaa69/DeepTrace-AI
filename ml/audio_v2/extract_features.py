@@ -44,6 +44,10 @@ EXPECTED_COUNTS = {
         "recordings": 24844,
         "segments": 34047,
     },
+    "eval": {
+        "recordings": 71237,
+        "segments": 91386,
+    },
 }
 
 RESERVED_DISK_BYTES = 5 * 1024 ** 3
@@ -87,7 +91,7 @@ def get_feature_configuration():
 def load_manifest(split):
     if split not in EXPECTED_COUNTS:
         raise ValueError(
-            "Only training and development are permitted."
+            "Only train, dev and eval partitions are permitted."
         )
 
     path = FEATURE_MANIFESTS[split]
@@ -195,9 +199,13 @@ def select_smoke_recordings(grouped):
                 records,
             )
 
-    if len(selected) != 7:
+    split = next(iter(grouped.values()))[0]["split"]
+
+    expected_categories = 14 if split == "eval" else 7
+
+    if len(selected) != expected_categories:
         raise RuntimeError(
-            "Expected seven recording categories."
+            "Unexpected number of recording categories."
         )
 
     return {
@@ -617,7 +625,7 @@ def main():
 
     parser.add_argument(
         "--split",
-        choices=("train", "dev", "all"),
+        choices=("train", "dev", "eval", "all"),
         default="all",
     )
 
@@ -638,7 +646,7 @@ def main():
     )
 
     print(f"Partitions: {', '.join(splits)}")
-    print("Evaluation Partition: Excluded")
+    print(f"Evaluation Partition: {'Included' if 'eval' in splits else 'Excluded'}")
     print(f"Sample Rate: {SAMPLE_RATE}")
     print(f"Linear Filters: {LINEAR_FILTERS}")
     print(f"LFCC Coefficients: {LFCC_COEFFICIENTS}")
@@ -683,7 +691,7 @@ def main():
     summary = {
         "mode": "smoke" if args.smoke else "full",
         "feature_configuration": get_feature_configuration(),
-        "evaluation_partition_used": False,
+        "evaluation_partition_used": "eval" in splits,
         "total_recordings": total_recordings,
         "total_segments": total_segments,
         "total_storage_bytes": total_storage,
@@ -697,7 +705,7 @@ def main():
     print(f"Total Recordings: {total_recordings}")
     print(f"Total LFCC Features: {total_segments}")
     print(f"Total Processing Duration: {elapsed:.3f}s")
-    print("Evaluation Partition Used: False")
+    print(f"Evaluation Partition Used: {'eval' in splits}")
 
     if not args.smoke:
         REPORT_DIR.mkdir(
